@@ -83,7 +83,7 @@ namespace E2ReccordingManager.Dialogs
             comboBoxProfiles.FormattingEnabled = true;
             comboBoxProfiles.Location = new Point(100, 22);
             comboBoxProfiles.Name = "comboBoxProfiles";
-            comboBoxProfiles.Size = new Size(240, 23);
+            comboBoxProfiles.Size = new Size(222, 23);
             comboBoxProfiles.TabIndex = 1;
             comboBoxProfiles.SelectedIndexChanged += ComboBoxProfiles_SelectedIndexChanged;
 
@@ -98,22 +98,22 @@ namespace E2ReccordingManager.Dialogs
             // txtProfileName
             txtProfileName.Location = new Point(100, 53);
             txtProfileName.Name = "txtProfileName";
-            txtProfileName.Size = new Size(240, 23);
+            txtProfileName.Size = new Size(222, 23);
             txtProfileName.TabIndex = 3;
 
             // btnSaveProfile
-            btnSaveProfile.Location = new Point(346, 22);
+            btnSaveProfile.Location = new Point(330, 22);
             btnSaveProfile.Name = "btnSaveProfile";
-            btnSaveProfile.Size = new Size(85, 23);
+            btnSaveProfile.Size = new Size(101, 25);
             btnSaveProfile.TabIndex = 4;
             btnSaveProfile.Text = "Save Profile";
             btnSaveProfile.UseVisualStyleBackColor = true;
             btnSaveProfile.Click += BtnSaveProfile_Click;
 
             // btnDeleteProfile
-            btnDeleteProfile.Location = new Point(346, 52);
+            btnDeleteProfile.Location = new Point(330, 52);
             btnDeleteProfile.Name = "btnDeleteProfile";
-            btnDeleteProfile.Size = new Size(85, 23);
+            btnDeleteProfile.Size = new Size(101, 25);
             btnDeleteProfile.TabIndex = 5;
             btnDeleteProfile.Text = "Delete Profile";
             btnDeleteProfile.UseVisualStyleBackColor = true;
@@ -130,7 +130,7 @@ namespace E2ReccordingManager.Dialogs
             groupBoxConnection.Controls.Add(lblHost);
             groupBoxConnection.Location = new Point(12, 108);
             groupBoxConnection.Name = "groupBoxConnection";
-            groupBoxConnection.Size = new Size(440, 130);
+            groupBoxConnection.Size = new Size(440, 145);
             groupBoxConnection.TabIndex = 1;
             groupBoxConnection.TabStop = false;
             groupBoxConnection.Text = "Connection Settings";
@@ -183,21 +183,21 @@ namespace E2ReccordingManager.Dialogs
 
             // lblPassword
             lblPassword.AutoSize = true;
-            lblPassword.Location = new Point(10, 97);
+            lblPassword.Location = new Point(10, 112);
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(60, 15);
             lblPassword.TabIndex = 6;
             lblPassword.Text = "Password:";
 
             // txtPassword
-            txtPassword.Location = new Point(100, 97);
+            txtPassword.Location = new Point(100, 109);
             txtPassword.Name = "txtPassword";
             txtPassword.PasswordChar = '*';
             txtPassword.Size = new Size(330, 23);
             txtPassword.TabIndex = 7;
 
             // btnConnect
-            btnConnect.Location = new Point(296, 254);
+            btnConnect.Location = new Point(296, 266);
             btnConnect.Name = "btnConnect";
             btnConnect.Size = new Size(75, 30);
             btnConnect.TabIndex = 2;
@@ -206,7 +206,7 @@ namespace E2ReccordingManager.Dialogs
             btnConnect.Click += BtnConnect_Click;
 
             // btnCancel
-            btnCancel.Location = new Point(377, 254);
+            btnCancel.Location = new Point(377, 266);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(75, 30);
             btnCancel.TabIndex = 3;
@@ -219,7 +219,7 @@ namespace E2ReccordingManager.Dialogs
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = btnCancel;
-            ClientSize = new Size(464, 296);
+            ClientSize = new Size(464, 308);
             Controls.Add(btnCancel);
             Controls.Add(btnConnect);
             Controls.Add(groupBoxConnection);

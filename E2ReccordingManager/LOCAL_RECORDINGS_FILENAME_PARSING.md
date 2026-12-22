@@ -17,15 +17,16 @@ Extracted:
 - Title: Doctor Who
 ```
 
-### Pattern 2: Service-Title-Description
+### Pattern 2: Title-Description
+Names without a leading date are read as title and description. This is also the format this app
+uses when it renames recordings. (Earlier versions treated the first part as the channel.)
 ```
-Format: ServiceName - Title - Description.ts
-Example: HBO - Game of Thrones - Season 8 Episode 1.ts
+Format: Title - Description.ts
+Example: Game of Thrones - The final season begins.ts
 
 Extracted:
-- Service: HBO
 - Title: Game of Thrones
-- Description: Season 8 Episode 1
+- Description: The final season begins
 ```
 
 ### Pattern 3: Date-ServiceOrTitle-Details
@@ -37,27 +38,6 @@ Extracted:
 - Date: 2024-01-15
 - Service: CNN
 - Title: Breaking News
-```
-
-### Pattern 4: Service-Title (Two Parts)
-```
-Format: ServiceName - Title.ts
-Example: Discovery - Planet Earth.ts
-
-Extracted:
-- Service: Discovery
-- Title: Planet Earth
-```
-
-### Pattern 5: Title-Description (Two Parts)
-```
-Format: Title - Description.ts
-Example: Movie Night - The Matrix.ts
-
-Extracted:
-- Title: Movie Night
-- Description: The Matrix
-- Service: Local (default)
 ```
 
 ### Pattern 6: Embedded Date

@@ -29,6 +29,17 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            btnSelectNoneRecordings = new Button();
+            lblDeviceSearch = new Label();
+            txtDeviceSearch = new TextBox();
+            lblDeviceSummary = new Label();
+            btnSelectNoneLocalRecordings = new Button();
+            lblLocalSearch = new Label();
+            txtLocalSearch = new TextBox();
+            lblLocalSummary = new Label();
+            btnUndoOrganize = new Button();
+            progressProgramInfo = new ToolStripProgressBar();
+            lblStopProgramInfo = new ToolStripStatusLabel();
             toolStrip = new ToolStrip();
             btnConnect = new ToolStripButton();
             btnDisconnect = new ToolStripButton();
@@ -57,8 +68,6 @@
             txtDescription = new TextBox();
             lblDescriptionLabel = new Label();
             panelControls = new Panel();
-            lblDownloadStatus = new Label();
-            progressBarDownload = new ProgressBar();
             checkBoxRenameFromEIT = new CheckBox();
             checkBoxRemoveAfterDownload = new CheckBox();
             btnDeleteRecording = new Button();
@@ -77,7 +86,6 @@
             contextMenuStripLocalRecordings = new ContextMenuStrip(components);
             menuItemLocalView = new ToolStripMenuItem();
             menuItemLocalDownload = new ToolStripMenuItem();
-            toolStripSeparator4 = new ToolStripSeparator();
             panelLocalRecordingDetails = new Panel();
             txtLocalDescription = new TextBox();
             lblLocalDescriptionLabel = new Label();
@@ -188,7 +196,7 @@
             // statusStrip
             // 
             statusStrip.ImageScalingSize = new Size(24, 24);
-            statusStrip.Items.AddRange(new ToolStripItem[] { toolStripStatusLabel });
+            statusStrip.Items.AddRange(new ToolStripItem[] { toolStripStatusLabel, progressProgramInfo, lblStopProgramInfo });
             statusStrip.Location = new Point(0, 968);
             statusStrip.Name = "statusStrip";
             statusStrip.Padding = new Padding(1, 0, 20, 0);
@@ -201,6 +209,22 @@
             toolStripStatusLabel.Name = "toolStripStatusLabel";
             toolStripStatusLabel.Size = new Size(60, 25);
             toolStripStatusLabel.Text = "Ready";
+            toolStripStatusLabel.Spring = true;
+            toolStripStatusLabel.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // progressProgramInfo
+            // 
+            progressProgramInfo.Name = "progressProgramInfo";
+            progressProgramInfo.Size = new Size(200, 24);
+            progressProgramInfo.Visible = false;
+            // 
+            // lblStopProgramInfo
+            // 
+            lblStopProgramInfo.IsLink = true;
+            lblStopProgramInfo.Name = "lblStopProgramInfo";
+            lblStopProgramInfo.Text = "Stop loading program info";
+            lblStopProgramInfo.Visible = false;
+            lblStopProgramInfo.Click += LblStopProgramInfo_Click;
             // 
             // tabControl
             // 
@@ -211,6 +235,7 @@
             tabControl.Location = new Point(0, 34);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
+            tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
             tabControl.Size = new Size(1429, 934);
             tabControl.TabIndex = 3;
             // 
@@ -228,6 +253,7 @@
             // splitContainer
             // 
             splitContainer.Dock = DockStyle.Fill;
+            splitContainer.FixedPanel = FixedPanel.Panel2;
             splitContainer.Location = new Point(3, 3);
             splitContainer.Margin = new Padding(4, 5, 4, 5);
             splitContainer.Name = "splitContainer";
@@ -275,12 +301,12 @@
             // colDate
             // 
             colDate.Text = "Date";
-            colDate.Width = 150;
+            colDate.Width = 180;
             // 
             // colDuration
             // 
             colDuration.Text = "Duration";
-            colDuration.Width = 100;
+            colDuration.Width = 120;
             // 
             // colSize
             // 
@@ -363,38 +389,22 @@
             // 
             // panelControls
             // 
-            panelControls.Controls.Add(lblDownloadStatus);
-            panelControls.Controls.Add(progressBarDownload);
             panelControls.Controls.Add(checkBoxRenameFromEIT);
             panelControls.Controls.Add(checkBoxRemoveAfterDownload);
             panelControls.Controls.Add(btnDeleteRecording);
             panelControls.Controls.Add(btnDownloadRecording);
             panelControls.Controls.Add(btnRefreshRecordings);
             panelControls.Controls.Add(btnSelectAllRecordings);
+            panelControls.Controls.Add(btnSelectNoneRecordings);
+            panelControls.Controls.Add(lblDeviceSearch);
+            panelControls.Controls.Add(txtDeviceSearch);
+            panelControls.Controls.Add(lblDeviceSummary);
             panelControls.Dock = DockStyle.Bottom;
             panelControls.Location = new Point(0, 185);
             panelControls.Margin = new Padding(4, 5, 4, 5);
             panelControls.Name = "panelControls";
             panelControls.Size = new Size(1415, 133);
             panelControls.TabIndex = 0;
-            // 
-            // lblDownloadStatus
-            // 
-            lblDownloadStatus.AutoSize = true;
-            lblDownloadStatus.Location = new Point(17, 87);
-            lblDownloadStatus.Margin = new Padding(4, 0, 4, 0);
-            lblDownloadStatus.Name = "lblDownloadStatus";
-            lblDownloadStatus.Size = new Size(0, 25);
-            lblDownloadStatus.TabIndex = 5;
-            // 
-            // progressBarDownload
-            // 
-            progressBarDownload.Location = new Point(17, 78);
-            progressBarDownload.Margin = new Padding(4, 5, 4, 5);
-            progressBarDownload.Name = "progressBarDownload";
-            progressBarDownload.Size = new Size(1394, 38);
-            progressBarDownload.TabIndex = 4;
-            progressBarDownload.Visible = false;
             // 
             // checkBoxRenameFromEIT
             // 
@@ -482,6 +492,7 @@
             // splitContainerLocal
             // 
             splitContainerLocal.Dock = DockStyle.Fill;
+            splitContainerLocal.FixedPanel = FixedPanel.Panel2;
             splitContainerLocal.Location = new Point(3, 3);
             splitContainerLocal.Margin = new Padding(4, 5, 4, 5);
             splitContainerLocal.Name = "splitContainerLocal";
@@ -530,12 +541,12 @@
             // colLRDate
             // 
             colLRDate.Text = "Date";
-            colLRDate.Width = 150;
+            colLRDate.Width = 180;
             // 
             // colLRDuration
             // 
             colLRDuration.Text = "Duration";
-            colLRDuration.Width = 100;
+            colLRDuration.Width = 120;
             // 
             // colLRSize
             // 
@@ -550,7 +561,7 @@
             // contextMenuStripLocalRecordings
             // 
             contextMenuStripLocalRecordings.ImageScalingSize = new Size(24, 24);
-            contextMenuStripLocalRecordings.Items.AddRange(new ToolStripItem[] { menuItemLocalView, menuItemLocalDownload, toolStripSeparator4 });
+            contextMenuStripLocalRecordings.Items.AddRange(new ToolStripItem[] { menuItemLocalView, menuItemLocalDownload });
             contextMenuStripLocalRecordings.Name = "contextMenuStripLocalRecordings";
             contextMenuStripLocalRecordings.Size = new Size(180, 74);
             // 
@@ -565,13 +576,8 @@
             // 
             menuItemLocalDownload.Name = "menuItemLocalDownload";
             menuItemLocalDownload.Size = new Size(179, 32);
-            menuItemLocalDownload.Text = "Download";
+            menuItemLocalDownload.Text = "Copy";
             menuItemLocalDownload.Click += BtnDownloadLocalRecording_Click;
-            // 
-            // toolStripSeparator4
-            // 
-            toolStripSeparator4.Name = "toolStripSeparator4";
-            toolStripSeparator4.Size = new Size(176, 6);
             // 
             // panelLocalRecordingDetails
             // 
@@ -618,6 +624,10 @@
             panelLocalControls.Controls.Add(btnBrowseLocalFolder);
             panelLocalControls.Controls.Add(txtLocalFolderPath);
             panelLocalControls.Controls.Add(lblLocalFolder);
+            panelLocalControls.Controls.Add(btnSelectNoneLocalRecordings);
+            panelLocalControls.Controls.Add(lblLocalSearch);
+            panelLocalControls.Controls.Add(txtLocalSearch);
+            panelLocalControls.Controls.Add(lblLocalSummary);
             panelLocalControls.Dock = DockStyle.Bottom;
             panelLocalControls.Location = new Point(0, 185);
             panelLocalControls.Margin = new Padding(4, 5, 4, 5);
@@ -646,7 +656,7 @@
             btnDownloadLocalRecording.Name = "btnDownloadLocalRecording";
             btnDownloadLocalRecording.Size = new Size(107, 38);
             btnDownloadLocalRecording.TabIndex = 2;
-            btnDownloadLocalRecording.Text = "Download";
+            btnDownloadLocalRecording.Text = "Copy";
             btnDownloadLocalRecording.UseVisualStyleBackColor = true;
             btnDownloadLocalRecording.Click += BtnDownloadLocalRecording_Click;
             // 
@@ -737,6 +747,7 @@
             listViewLocalFiles.Columns.AddRange(new ColumnHeader[] { colLocalFileName, colLocalSize, colLocalDate, colLocalStatus });
             listViewLocalFiles.Dock = DockStyle.Fill;
             listViewLocalFiles.FullRowSelect = true;
+            listViewLocalFiles.ShowItemToolTips = true;
             listViewLocalFiles.Location = new Point(0, 0);
             listViewLocalFiles.Name = "listViewLocalFiles";
             listViewLocalFiles.Size = new Size(1415, 720);
@@ -762,7 +773,7 @@
             // colLocalStatus
             // 
             colLocalStatus.Text = "Status";
-            colLocalStatus.Width = 200;
+            colLocalStatus.Width = 500;
             // 
             // panelConversionControls
             // 
@@ -775,6 +786,7 @@
             panelConversionControls.Controls.Add(lblConversionFolder);
             panelConversionControls.Controls.Add(btnConvertSelected);
             panelConversionControls.Controls.Add(btnOrganizeMp4Files);
+            panelConversionControls.Controls.Add(btnUndoOrganize);
             panelConversionControls.Dock = DockStyle.Fill;
             panelConversionControls.Location = new Point(0, 0);
             panelConversionControls.Name = "panelConversionControls";
@@ -805,7 +817,7 @@
             // 
             btnSelectNone.Location = new Point(358, 60);
             btnSelectNone.Name = "btnSelectNone";
-            btnSelectNone.Size = new Size(107, 38);
+            btnSelectNone.Size = new Size(120, 38);
             btnSelectNone.TabIndex = 5;
             btnSelectNone.Text = "Select None";
             btnSelectNone.UseVisualStyleBackColor = true;
@@ -823,9 +835,10 @@
             // 
             // btnBrowseFolder
             // 
-            btnBrowseFolder.Location = new Point(1360, 16);
+            btnBrowseFolder.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnBrowseFolder.Location = new Point(1345, 14);
             btnBrowseFolder.Name = "btnBrowseFolder";
-            btnBrowseFolder.Size = new Size(35, 30);
+            btnBrowseFolder.Size = new Size(60, 35);
             btnBrowseFolder.TabIndex = 3;
             btnBrowseFolder.Text = "...";
             btnBrowseFolder.UseVisualStyleBackColor = true;
@@ -833,9 +846,10 @@
             // 
             // txtConversionFolder
             // 
+            txtConversionFolder.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtConversionFolder.Location = new Point(92, 16);
             txtConversionFolder.Name = "txtConversionFolder";
-            txtConversionFolder.Size = new Size(1262, 31);
+            txtConversionFolder.Size = new Size(1245, 31);
             txtConversionFolder.TabIndex = 2;
             // 
             // lblConversionFolder
@@ -860,7 +874,7 @@
             // 
             // btnOrganizeMp4Files
             // 
-            btnOrganizeMp4Files.Location = new Point(471, 60);
+            btnOrganizeMp4Files.Location = new Point(484, 60);
             btnOrganizeMp4Files.Name = "btnOrganizeMp4Files";
             btnOrganizeMp4Files.Size = new Size(107, 38);
             btnOrganizeMp4Files.TabIndex = 8;
@@ -868,11 +882,87 @@
             btnOrganizeMp4Files.UseVisualStyleBackColor = true;
             btnOrganizeMp4Files.Click += BtnOrganizeMp4Files_Click;
             // 
+            // btnSelectNoneRecordings
+            // 
+            btnSelectNoneRecordings.Location = new Point(964, 18);
+            btnSelectNoneRecordings.Name = "btnSelectNoneRecordings";
+            btnSelectNoneRecordings.Size = new Size(120, 38);
+            btnSelectNoneRecordings.Text = "Select None";
+            btnSelectNoneRecordings.UseVisualStyleBackColor = true;
+            btnSelectNoneRecordings.Click += BtnSelectNoneRecordings_Click;
+            // 
+            // lblDeviceSearch
+            // 
+            lblDeviceSearch.Location = new Point(13, 77);
+            lblDeviceSearch.Name = "lblDeviceSearch";
+            lblDeviceSearch.Size = new Size(60, 25);
+            lblDeviceSearch.AutoSize = true;
+            lblDeviceSearch.Text = "Search:";
+            // 
+            // txtDeviceSearch
+            // 
+            txtDeviceSearch.Location = new Point(85, 74);
+            txtDeviceSearch.Name = "txtDeviceSearch";
+            txtDeviceSearch.Size = new Size(386, 31);
+            txtDeviceSearch.PlaceholderText = "Title, channel or description";
+            txtDeviceSearch.TextChanged += TxtDeviceSearch_TextChanged;
+            // 
+            // lblDeviceSummary
+            // 
+            lblDeviceSummary.Location = new Point(485, 77);
+            lblDeviceSummary.Name = "lblDeviceSummary";
+            lblDeviceSummary.Size = new Size(60, 25);
+            lblDeviceSummary.AutoSize = true;
+            lblDeviceSummary.Text = "";
+            // 
+            // btnSelectNoneLocalRecordings
+            // 
+            btnSelectNoneLocalRecordings.Location = new Point(612, 18);
+            btnSelectNoneLocalRecordings.Name = "btnSelectNoneLocalRecordings";
+            btnSelectNoneLocalRecordings.Size = new Size(120, 38);
+            btnSelectNoneLocalRecordings.Text = "Select None";
+            btnSelectNoneLocalRecordings.UseVisualStyleBackColor = true;
+            btnSelectNoneLocalRecordings.Click += BtnSelectNoneLocalRecordings_Click;
+            // 
+            // lblLocalSearch
+            // 
+            lblLocalSearch.Location = new Point(640, 70);
+            lblLocalSearch.Name = "lblLocalSearch";
+            lblLocalSearch.Size = new Size(60, 25);
+            lblLocalSearch.AutoSize = true;
+            lblLocalSearch.Text = "Search:";
+            // 
+            // txtLocalSearch
+            // 
+            txtLocalSearch.Location = new Point(712, 65);
+            txtLocalSearch.Name = "txtLocalSearch";
+            txtLocalSearch.Size = new Size(372, 31);
+            txtLocalSearch.PlaceholderText = "Title, channel or description";
+            txtLocalSearch.TextChanged += TxtLocalSearch_TextChanged;
+            // 
+            // lblLocalSummary
+            // 
+            lblLocalSummary.Location = new Point(745, 25);
+            lblLocalSummary.Name = "lblLocalSummary";
+            lblLocalSummary.Size = new Size(60, 25);
+            lblLocalSummary.AutoSize = true;
+            lblLocalSummary.Text = "";
+            // 
+            // btnUndoOrganize
+            // 
+            btnUndoOrganize.Location = new Point(597, 60);
+            btnUndoOrganize.Name = "btnUndoOrganize";
+            btnUndoOrganize.Size = new Size(150, 38);
+            btnUndoOrganize.Text = "Undo Organize";
+            btnUndoOrganize.UseVisualStyleBackColor = true;
+            btnUndoOrganize.Click += BtnUndoOrganize_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1429, 1000);
+            MinimumSize = new Size(1140, 700);
             Controls.Add(tabControl);
             Controls.Add(statusStrip);
             Controls.Add(toolStrip);
@@ -919,6 +1009,17 @@
         #endregion
 
         private ToolStrip toolStrip;
+        private ToolStripStatusLabel lblStopProgramInfo;
+        private ToolStripProgressBar progressProgramInfo;
+        private Button btnUndoOrganize;
+        private Label lblLocalSummary;
+        private TextBox txtLocalSearch;
+        private Label lblLocalSearch;
+        private Button btnSelectNoneLocalRecordings;
+        private Label lblDeviceSummary;
+        private TextBox txtDeviceSearch;
+        private Label lblDeviceSearch;
+        private Button btnSelectNoneRecordings;
         private ToolStripButton btnConnect;
         private ToolStripButton btnDisconnect;
         private ToolStripSeparator toolStripSeparator1;
@@ -946,8 +1047,6 @@
         private TextBox txtDescription;
         private Label lblDescriptionLabel;
         private Panel panelControls;
-        private Label lblDownloadStatus;
-        private ProgressBar progressBarDownload;
         private CheckBox checkBoxRenameFromEIT;
         private CheckBox checkBoxRemoveAfterDownload;
         private Button btnDeleteRecording;
@@ -966,7 +1065,6 @@
         private ContextMenuStrip contextMenuStripLocalRecordings;
         private ToolStripMenuItem menuItemLocalView;
         private ToolStripMenuItem menuItemLocalDownload;
-        private ToolStripSeparator toolStripSeparator4;
         private Panel panelLocalRecordingDetails;
         private TextBox txtLocalDescription;
         private Label lblLocalDescriptionLabel;

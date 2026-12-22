@@ -13,7 +13,7 @@ namespace E2ReccordingManager.Dialogs
         {
             InitializeComponent();
             profileManager = manager;
-            Profile = profile ?? new ConnectionProfile();
+            Profile = profile?.Clone() ?? new ConnectionProfile();
             LoadProfiles();
             LoadProfile();
         }
@@ -31,20 +31,23 @@ namespace E2ReccordingManager.Dialogs
 
             if (comboBoxProfiles.Items.Count > 0)
             {
-                var lastProfile = profileManager.GetLastUsedProfile();
-                if (!string.IsNullOrEmpty(lastProfile) && comboBoxProfiles.Items.Contains(lastProfile))
+                if (comboBoxProfiles.Items.Contains(Profile.Name))
                 {
-                    comboBoxProfiles.SelectedItem = lastProfile;
+                    comboBoxProfiles.SelectedItem = Profile.Name;
                 }
                 else
                 {
                     comboBoxProfiles.SelectedIndex = 0;
                 }
+
+                // Keep the fields in step with the selected profile
+                Profile = profileManager.GetProfile((string)comboBoxProfiles.SelectedItem!)!;
             }
             else
             {
                 comboBoxProfiles.Items.Add("Default");
                 comboBoxProfiles.SelectedIndex = 0;
+                Profile = new ConnectionProfile();
             }
 
             isLoadingProfile = false;
@@ -77,6 +80,23 @@ namespace E2ReccordingManager.Dialogs
             }
         }
 
+        /// <summary>
+        /// Asks before replacing a saved profile other than the one currently loaded.
+        /// </summary>
+        private bool ConfirmOverwrite(string profileName)
+        {
+            if (profileName == Profile.Name || profileManager.GetProfile(profileName) == null)
+            {
+                return true;
+            }
+
+            return MessageBox.Show(
+                $"Profile '{profileName}' already exists. Do you want to overwrite it?",
+                "Profile Exists",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes;
+        }
+
         private void BtnSaveProfile_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtProfileName.Text))
@@ -94,20 +114,9 @@ namespace E2ReccordingManager.Dialogs
             }
 
             var profileName = txtProfileName.Text.Trim();
-            var existingProfile = profileManager.GetProfile(profileName);
-
-            if (existingProfile != null && existingProfile.Name != Profile.Name)
+            if (!ConfirmOverwrite(profileName))
             {
-                var result = MessageBox.Show(
-                    $"Profile '{profileName}' already exists. Do you want to overwrite it?",
-                    "Profile Exists",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (result != DialogResult.Yes)
-                {
-                    return;
-                }
+                return;
             }
 
             Profile.Name = profileName;
@@ -119,7 +128,6 @@ namespace E2ReccordingManager.Dialogs
             profileManager.SaveProfile(Profile);
 
             LoadProfiles();
-            comboBoxProfiles.SelectedItem = Profile.Name;
 
             MessageBox.Show($"Profile '{Profile.Name}' saved successfully!", "Profile Saved",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -143,6 +151,7 @@ namespace E2ReccordingManager.Dialogs
             {
                 profileManager.DeleteProfile(profileName);
                 LoadProfiles();
+                LoadProfile();
                 MessageBox.Show($"Profile '{profileName}' deleted successfully!", "Profile Deleted",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -157,7 +166,13 @@ namespace E2ReccordingManager.Dialogs
                 return;
             }
 
-            Profile.Name = string.IsNullOrWhiteSpace(txtProfileName.Text) ? "Default" : txtProfileName.Text.Trim();
+            var profileName = string.IsNullOrWhiteSpace(txtProfileName.Text) ? "Default" : txtProfileName.Text.Trim();
+            if (!ConfirmOverwrite(profileName))
+            {
+                return;
+            }
+
+            Profile.Name = profileName;
             Profile.Host = txtHost.Text.Trim();
             Profile.Port = (int)numPort.Value;
             Profile.Username = txtUsername.Text.Trim();

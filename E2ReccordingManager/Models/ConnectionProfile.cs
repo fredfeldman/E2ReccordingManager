@@ -7,5 +7,7 @@ namespace E2ReccordingManager.Models
         public int Port { get; set; } = 80;
         public string Username { get; set; } = "root";
         public string Password { get; set; } = string.Empty;
+
+        public ConnectionProfile Clone() => (ConnectionProfile)MemberwiseClone();
     }
 }
