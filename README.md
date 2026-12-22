@@ -98,7 +98,11 @@ A Windows Forms application for managing recordings on Enigma2-based satellite r
 
 - Recordings with EPG data are displayed in dark green
 - Hover over recordings to see extended descriptions (if available)
-- Use "Remove after download" option to automatically delete recordings after successful download
+- Use "Remove after download" option to automatically delete recordings after successful download. A recording is kept on the device if the downloaded size doesn't match
+- Existing files are never overwritten: if a name is taken, the recording date is added to the new file
+- Download and Delete act on ticked rows, or on highlighted rows if none are ticked
+- Click a column header to sort, and use Search (Ctrl+F) to filter. Only recordings that are shown are downloaded or deleted
+- Shortcuts: F5 refresh, Ctrl+A tick all, Ctrl+Shift+A untick all, Delete to delete from the device
 - The details panel shows comprehensive information about the selected recording
 
 ## Based On
@@ -128,7 +132,6 @@ The application connects to your Enigma2 device using the OpenWebif API. Make su
 **Zero recordings with EPG data:**
 - Check if EIT files exist alongside recordings on your device
 - EIT files should have the same name as recordings with `.eit` extension
-- Check the Output window in Visual Studio for detailed EIT parsing logs
 - Some older recordings may not have EIT files
 - Timer recordings created without EPG data won't have EIT files
 

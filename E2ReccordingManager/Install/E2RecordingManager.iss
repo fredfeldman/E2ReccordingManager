@@ -73,8 +73,9 @@ Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(
 
 [UninstallDelete]
 ; Remove application settings/data left behind in AppData
-Type: filesandordirs; Name: "{localappdata}\{#AppName}"
-Type: filesandordirs; Name: "{userappdata}\{#AppName}"
+; (profiles and settings are stored in two differently spelled folders)
+Type: filesandordirs; Name: "{userappdata}\E2RecordingManager"
+Type: filesandordirs; Name: "{userappdata}\E2ReccordingManager"
 
 ; [Code] section removed – not needed for self-contained builds.
 ; The .NET 8 runtime is bundled inside the published output folder.

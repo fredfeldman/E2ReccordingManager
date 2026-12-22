@@ -19,6 +19,7 @@ namespace E2ReccordingManager.Dialogs
         private ProgressBar progressBarConversionTotal;
         private ProgressBar progressBarConversionCurrent;
         private Button btnCancel;
+        private TextBox txtDetails;
 
         protected override void Dispose(bool disposing)
         {
@@ -47,6 +48,7 @@ namespace E2ReccordingManager.Dialogs
             progressBarConversionTotal = new ProgressBar();
             progressBarConversionCurrent = new ProgressBar();
             btnCancel = new Button();
+            txtDetails = new TextBox();
             tabControl.SuspendLayout();
             tabPageDownload.SuspendLayout();
             tabPageConversion.SuspendLayout();
@@ -225,10 +227,23 @@ namespace E2ReccordingManager.Dialogs
             // 
             // DownloadProgressDialog
             // 
+            // 
+            // txtDetails
+            // 
+            txtDetails.Location = new Point(12, 363);
+            txtDetails.Margin = new Padding(4, 3, 4, 3);
+            txtDetails.Multiline = true;
+            txtDetails.Name = "txtDetails";
+            txtDetails.ReadOnly = true;
+            txtDetails.ScrollBars = ScrollBars.Vertical;
+            txtDetails.Size = new Size(706, 130);
+            txtDetails.TabIndex = 2;
+            txtDetails.Visible = false;
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(730, 414);
             Controls.Add(btnCancel);
+            Controls.Add(txtDetails);
             Controls.Add(tabControl);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             Margin = new Padding(4);

@@ -11,6 +11,9 @@ namespace E2ReccordingManager.Models
         public int MaxBitrateMbps { get; set; } = 8;
         public bool UseHardwareAcceleration { get; set; } = true;
         public string LocalFolderPath { get; set; } = string.Empty;
+        public string DownloadFolderPath { get; set; } = string.Empty;
+        public string LocalCopyFolderPath { get; set; } = string.Empty;
+        public string ConversionFolderPath { get; set; } = string.Empty;
         public bool IncludeLocalFiles { get; set; } = false;
 
         private static readonly string SettingsFilePath = Path.Combine(

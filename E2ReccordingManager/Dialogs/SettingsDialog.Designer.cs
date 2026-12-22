@@ -171,7 +171,7 @@ namespace E2ReccordingManager.Dialogs
             // 
             // btnTestFFmpeg
             // 
-            this.btnTestFFmpeg.Location = new System.Drawing.Point(540, 60);
+            this.btnTestFFmpeg.Location = new System.Drawing.Point(140, 69);
             this.btnTestFFmpeg.Name = "btnTestFFmpeg";
             this.btnTestFFmpeg.Size = new System.Drawing.Size(100, 35);
             this.btnTestFFmpeg.TabIndex = 3;
@@ -181,9 +181,9 @@ namespace E2ReccordingManager.Dialogs
             // 
             // btnBrowseFFmpeg
             // 
-            this.btnBrowseFFmpeg.Location = new System.Drawing.Point(615, 30);
+            this.btnBrowseFFmpeg.Location = new System.Drawing.Point(590, 28);
             this.btnBrowseFFmpeg.Name = "btnBrowseFFmpeg";
-            this.btnBrowseFFmpeg.Size = new System.Drawing.Size(25, 25);
+            this.btnBrowseFFmpeg.Size = new System.Drawing.Size(60, 35);
             this.btnBrowseFFmpeg.TabIndex = 2;
             this.btnBrowseFFmpeg.Text = "...";
             this.btnBrowseFFmpeg.UseVisualStyleBackColor = true;
@@ -191,9 +191,9 @@ namespace E2ReccordingManager.Dialogs
             // 
             // txtFFmpegPath
             // 
-            this.txtFFmpegPath.Location = new System.Drawing.Point(128, 30);
+            this.txtFFmpegPath.Location = new System.Drawing.Point(140, 30);
             this.txtFFmpegPath.Name = "txtFFmpegPath";
-            this.txtFFmpegPath.Size = new System.Drawing.Size(481, 31);
+            this.txtFFmpegPath.Size = new System.Drawing.Size(442, 31);
             this.txtFFmpegPath.TabIndex = 1;
             // 
             // lblFFmpegPath
@@ -259,6 +259,8 @@ namespace E2ReccordingManager.Dialogs
             // 
             // SettingsDialog
             // 
+            this.AcceptButton = this.btnOK;
+            this.CancelButton = this.btnCancel;
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(730, 595);

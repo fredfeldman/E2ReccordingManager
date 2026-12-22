@@ -1,208 +1,189 @@
-using System;
-using System.Windows.Forms;
+using E2ReccordingManager.Models;
 
 namespace E2ReccordingManager.Dialogs
 {
+    /// <summary>
+    /// Shows the progress and outcome of a download, copy or conversion. Safe to update from any thread.
+    /// </summary>
     public partial class DownloadProgressDialog : Form
     {
-        private bool cancelRequested = false;
+        private readonly CancellationTokenSource cancellation = new();
+        private readonly string operation;
+        private long lastFileUpdate;
+        private bool completed;
 
-        public bool CancelRequested => cancelRequested;
+        /// <summary>Canceled when the user cancels or closes the dialog while work is running.</summary>
+        public CancellationToken CancellationToken { get; }
 
-        public DownloadProgressDialog()
+        public DownloadProgressDialog(string operation, bool conversionOnly = false)
         {
             InitializeComponent();
+            this.operation = operation;
+            CancellationToken = cancellation.Token;
+            Text = $"{operation} Progress";
+            tabPageDownload.Text = operation;
+            lblStatus.Text = "Preparing...";
+
+            if (conversionOnly)
+            {
+                tabControl.TabPages.Remove(tabPageDownload);
+            }
         }
 
-        public void UpdateStatus(string status)
+        private void OnUi(Action action)
         {
-            if (InvokeRequired)
+            if (IsDisposed || !IsHandleCreated) return;
+
+            if (!InvokeRequired)
             {
-                Invoke(new Action(() => UpdateStatus(status)));
+                action();
                 return;
             }
-            lblStatus.Text = status;
-            Application.DoEvents();
+
+            try
+            {
+                BeginInvoke(() =>
+                {
+                    if (!IsDisposed) action();
+                });
+            }
+            catch (InvalidOperationException)
+            {
+                // Closed in the meantime
+            }
         }
 
-        public void UpdateCurrentFile(string fileName)
+        /// <summary>Shows which file is being processed and resets its progress.</summary>
+        public void StartFile(string fileName, int index, int total) => OnUi(() =>
         {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateCurrentFile(fileName)));
-                return;
-            }
+            if (!cancellation.IsCancellationRequested) lblStatus.Text = $"{operation} in progress...";
             lblCurrentFile.Text = $"Current: {fileName}";
-            Application.DoEvents();
+            lblProgress.Text = $"File {index} of {total}";
+            progressBarTotal.Maximum = total;
+            progressBarTotal.Value = index - 1;
+            progressBarCurrent.Value = 0;
+            lblFileProgress.Text = "";
+        });
+
+        public void UpdateFileProgress(long bytes, long totalBytes)
+        {
+            var now = Environment.TickCount64;
+            if (bytes < totalBytes && now - Interlocked.Read(ref lastFileUpdate) < 100) return;
+            Interlocked.Exchange(ref lastFileUpdate, now);
+
+            OnUi(() =>
+            {
+                int percentage = totalBytes > 0 ? (int)Math.Min(bytes * 100 / totalBytes, 100) : 0;
+                progressBarCurrent.Value = percentage;
+                lblFileProgress.Text = totalBytes > 0
+                    ? $"{Recording.FormatSize(bytes)} / {Recording.FormatSize(totalBytes)} ({percentage}%)"
+                    : Recording.FormatSize(bytes);
+            });
         }
 
-        public void UpdateProgress(int current, int total)
+        public void StartConversion(string fileName, int index, int total) => OnUi(() =>
         {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateProgress(current, total)));
-                return;
-            }
-
-            if (total > 0)
-            {
-                progressBarTotal.Maximum = total;
-                progressBarTotal.Value = Math.Min(current, total);
-                lblProgress.Text = $"File {current} of {total}";
-            }
-            Application.DoEvents();
-        }
-
-        public void UpdateFileProgress(long bytesDownloaded, long totalBytes)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateFileProgress(bytesDownloaded, totalBytes)));
-                return;
-            }
-
-            if (totalBytes > 0)
-            {
-                int percentage = (int)((bytesDownloaded * 100) / totalBytes);
-                progressBarCurrent.Value = Math.Min(percentage, 100);
-
-                string downloadedStr = FormatBytes(bytesDownloaded);
-                string totalStr = FormatBytes(totalBytes);
-                lblFileProgress.Text = $"{downloadedStr} / {totalStr} ({percentage}%)";
-            }
-            Application.DoEvents();
-        }
-
-        public void UpdateConversionStatus(string status)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateConversionStatus(status)));
-                return;
-            }
-            lblConversionStatus.Text = status;
-            Application.DoEvents();
-        }
-
-        public void UpdateConversionFile(string fileName)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateConversionFile(fileName)));
-                return;
-            }
-            lblConversionFile.Text = $"Current: {fileName}";
-            Application.DoEvents();
-        }
-
-        public void UpdateConversionProgress(int current, int total)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateConversionProgress(current, total)));
-                return;
-            }
-
-            if (total > 0)
-            {
-                progressBarConversionTotal.Maximum = total;
-                progressBarConversionTotal.Value = Math.Min(current, total);
-                lblConversionProgress.Text = $"File {current} of {total}";
-            }
-            Application.DoEvents();
-        }
-
-        public void UpdateConversionFileProgress(int percentage, string timeInfo)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => UpdateConversionFileProgress(percentage, timeInfo)));
-                return;
-            }
-
-            progressBarConversionCurrent.Value = Math.Min(Math.Max(percentage, 0), 100);
-            lblConversionFileProgress.Text = $"{percentage}% ({timeInfo})";
-            Application.DoEvents();
-        }
-
-        public void SwitchToConversionTab()
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => SwitchToConversionTab()));
-                return;
-            }
             tabControl.SelectedTab = tabPageConversion;
-        }
+            if (!cancellation.IsCancellationRequested) lblConversionStatus.Text = "Converting...";
+            lblConversionFile.Text = $"Current: {fileName}";
+            lblConversionProgress.Text = $"File {index} of {total}";
+            progressBarConversionTotal.Maximum = total;
+            progressBarConversionTotal.Value = index - 1;
+            progressBarConversionCurrent.Value = 0;
+            lblConversionFileProgress.Text = "";
+        });
 
-        public void SetComplete(bool success, string message)
+        public void UpdateConversionFileProgress(int percentage, string timeInfo) => OnUi(() =>
         {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(() => SetComplete(success, message)));
-                return;
-            }
+            progressBarConversionCurrent.Value = Math.Clamp(percentage, 0, 100);
+            lblConversionFileProgress.Text = $"{percentage}% ({timeInfo})";
+        });
 
+        /// <summary>
+        /// Shows the final result. Either summary may be null if that step did not run.
+        /// </summary>
+        public void SetComplete(bool success, string? transferSummary, string? conversionSummary, IReadOnlyCollection<string> details) => OnUi(() =>
+        {
+            completed = true;
             btnCancel.Text = "Close";
             btnCancel.Enabled = true;
-            lblStatus.Text = message;
+            btnCancel.Focus();
 
-            if (success)
-            {
-                lblStatus.ForeColor = Color.Green;
-            }
-            else
-            {
-                lblStatus.ForeColor = Color.Red;
-            }
-        }
+            var color = success ? Color.Green : Color.Firebrick;
+            lblStatus.Text = transferSummary ?? "";
+            lblStatus.ForeColor = color;
+            lblConversionStatus.Text = conversionSummary ?? "Nothing was converted.";
+            lblConversionStatus.ForeColor = conversionSummary == null ? SystemColors.ControlText : color;
 
-        private string FormatBytes(long bytes)
+            if (!cancellation.IsCancellationRequested)
+            {
+                progressBarTotal.Value = progressBarTotal.Maximum;
+                progressBarConversionTotal.Value = progressBarConversionTotal.Maximum;
+            }
+
+            if (details.Count > 0)
+            {
+                txtDetails.Text = string.Join(Environment.NewLine, details);
+                if (!txtDetails.Visible)
+                {
+                    int extra = txtDetails.Height + txtDetails.Margin.Vertical;
+                    btnCancel.Top += extra;
+                    ClientSize = new Size(ClientSize.Width, ClientSize.Height + extra);
+                    txtDetails.Visible = true;
+                }
+            }
+        });
+
+        private void RequestCancel()
         {
-            if (bytes < 1024)
-                return $"{bytes} B";
-            else if (bytes < 1024 * 1024)
-                return $"{bytes / 1024.0:F2} KB";
-            else if (bytes < 1024 * 1024 * 1024)
-                return $"{bytes / (1024.0 * 1024.0):F2} MB";
-            else
-                return $"{bytes / (1024.0 * 1024.0 * 1024.0):F2} GB";
+            btnCancel.Enabled = false;
+            lblStatus.Text = lblConversionStatus.Text = "Canceling...";
+            lblStatus.ForeColor = lblConversionStatus.ForeColor = Color.DarkOrange;
+            cancellation.Cancel();
         }
 
         private void BtnCancel_Click(object sender, EventArgs e)
         {
-            if (btnCancel.Text == "Close")
+            if (completed)
             {
                 Close();
             }
             else
             {
-                cancelRequested = true;
-                btnCancel.Enabled = false;
-                lblStatus.Text = "Canceling downloads...";
-                lblStatus.ForeColor = Color.Orange;
+                RequestCancel();
             }
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!cancelRequested && btnCancel.Text != "Close")
+            if (!completed && !cancellation.IsCancellationRequested && e.CloseReason != CloseReason.WindowsShutDown)
             {
-                var result = MessageBox.Show(
-                    "Download in progress. Are you sure you want to cancel?",
-                    "Cancel Download",
+                var result = MessageBox.Show(this,
+                    $"{operation} is still in progress. Do you want to cancel it?",
+                    $"Cancel {operation}",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
-                if (result == DialogResult.Yes)
+                // The work may have finished while the question was open
+                if (!completed)
                 {
-                    cancelRequested = true;
-                }
-                else
-                {
-                    e.Cancel = true;
+                    if (result == DialogResult.Yes)
+                    {
+                        RequestCancel();
+                    }
+
+                    // Stay open to show the outcome, unless the whole app is closing
+                    if (result != DialogResult.Yes || e.CloseReason == CloseReason.UserClosing)
+                    {
+                        e.Cancel = true;
+                    }
                 }
             }
+            else if (!completed)
+            {
+                cancellation.Cancel();
+            }
+
             base.OnFormClosing(e);
         }
     }

@@ -1,4 +1,5 @@
 using E2ReccordingManager.Models;
+using E2ReccordingManager.Utilities;
 using System;
 using System.IO;
 using System.Windows.Forms;
@@ -52,52 +53,40 @@ namespace E2ReccordingManager.Dialogs
             }
         }
 
-        private void BtnTestFFmpeg_Click(object? sender, EventArgs e)
+        private async void BtnTestFFmpeg_Click(object? sender, EventArgs e)
         {
             var ffmpegPath = txtFFmpegPath.Text;
-
             if (string.IsNullOrWhiteSpace(ffmpegPath))
             {
-                MessageBox.Show("Please specify FFmpeg path first.", "Test FFmpeg",
+                MessageBox.Show(this, "Please specify FFmpeg path first.", "Test FFmpeg",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            btnTestFFmpeg.Enabled = false;
+            string message;
+            var icon = MessageBoxIcon.Information;
             try
             {
-                var processInfo = new System.Diagnostics.ProcessStartInfo
+                message = $"FFmpeg found.\n\n{await FFmpegTool.GetVersionAsync(ffmpegPath)}";
+                if (checkBoxUseHardwareAcceleration.Checked)
                 {
-                    FileName = ffmpegPath,
-                    Arguments = "-version",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    CreateNoWindow = true
-                };
-
-                using var process = System.Diagnostics.Process.Start(processInfo);
-                if (process != null)
-                {
-                    var output = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-
-                    if (process.ExitCode == 0)
-                    {
-                        var firstLine = output.Split('\n')[0];
-                        MessageBox.Show($"FFmpeg found!\n\n{firstLine}", "Test FFmpeg",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    else
-                    {
-                        MessageBox.Show("FFmpeg test failed.", "Test FFmpeg",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                    var hasNvenc = await FFmpegTool.CanUseNvencAsync(ffmpegPath);
+                    message += hasNvenc
+                        ? "\n\nNVIDIA encoding works."
+                        : "\n\nNVIDIA encoding does not work on this computer. Slower software encoding will be used instead.";
+                    icon = hasNvenc ? MessageBoxIcon.Information : MessageBoxIcon.Warning;
                 }
             }
-            catch (Exception ex)
+            catch (IOException ex)
             {
-                MessageBox.Show($"Error testing FFmpeg:\n\n{ex.Message}", "Test FFmpeg",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                message = ex.Message;
+                icon = MessageBoxIcon.Error;
             }
+
+            if (IsDisposed) return;
+            btnTestFFmpeg.Enabled = true;
+            MessageBox.Show(this, message, "Test FFmpeg", MessageBoxButtons.OK, icon);
         }
 
         private void BtnOK_Click(object? sender, EventArgs e)
